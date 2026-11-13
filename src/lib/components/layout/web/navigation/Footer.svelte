@@ -7,7 +7,8 @@
 	const links = [
 		{ href: '/games/upcoming', label: 'Upcoming Games' },
 		{ href: '/games/history', label: 'Game History' },
-		{ href: '/stats', label: 'Stats' }
+		{ href: '/stats', label: 'Stats' },
+		{ href: '/sign-in', label: 'Admin Sign In' }
 	];
 </script>
 

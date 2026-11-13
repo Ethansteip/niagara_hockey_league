@@ -7,6 +7,8 @@
 		"dev": "vite dev",
 		"db-generate": "npx drizzle-kit generate --config=src/lib/drizzle/drizzle.config.ts",
 		"db-migrate": "npx drizzle-kit migrate --config=src/lib/drizzle/drizzle.config.ts",
+		"db-auth-generate": "bun x auth@1.7.14 generate --config=src/lib/auth.ts --output=src/lib/drizzle/auth-schema.ts --yes && bun run db-generate",
+		"db-auth-migrate": "bun run db-migrate",
 		"seed": "bun run src/lib/drizzle/seeds/seed.ts",
 		"seed:teams": "bun run src/lib/drizzle/seeds/seed-teams.ts",
 		"seed:seasons": "bun run src/lib/drizzle/seeds/seed-seasons.ts",
@@ -60,8 +62,10 @@
 		"vite": "^6.4.3"
 	},
 	"dependencies": {
+		"@better-auth/drizzle-adapter": "^1.7.14",
 		"@fontsource-variable/inter": "^5.3.0",
 		"@tabler/icons-svelte": "^3.46.0",
+		"better-auth": "^1.7.14",
 		"dotenv": "^17.4.2",
 		"drizzle-orm": "^0.45.2",
 		"moment": "^2.31.0",

@@ -29,27 +29,27 @@
 		navMain: [
 			{
 				title: 'Games',
-				url: '/games',
+				url: '/dashboard/games',
 				icon: CalendarWeek
 			},
 			{
 				title: 'Players',
-				url: '/players',
+				url: '/dashboard/players',
 				icon: Users
 			},
 			{
 				title: 'Teams',
-				url: '/teams',
+				url: '/dashboard/teams',
 				icon: ShirtSport
 			},
 			{
 				title: 'Rosters',
-				url: '/rosters',
+				url: '/dashboard/rosters',
 				icon: UsersGroup
 			},
 			{
 				title: 'Seasons',
-				url: '/seasons',
+				url: '/dashboard/seasons',
 				icon: ClipboardCheck
 			}
 		],
