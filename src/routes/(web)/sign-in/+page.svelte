@@ -6,11 +6,13 @@
 	import { login } from '$lib/remote/auth/authentication.remote';
 	import Error from '$lib/components/layout/error/Error.svelte';
 	import errorState from '$lib/components/layout/error/error-state.svelte';
+
+	let formRef: HTMLFormElement;
 </script>
 
-<main class="flex h-full w-full flex-col items-center justify-center md:mt-10">
+<main class="flex w-full flex-1 flex-col items-center justify-center md:mt-10">
 	{#if errorState.active}
-		<div class="w-full max-w-sm p-3">
+		<div class="w-full max-w-sm p-2">
 			<Error />
 		</div>
 	{/if}
@@ -21,11 +23,15 @@
 		</Card.Header>
 		<Card.Content>
 			<form
+				bind:this={formRef}
 				{...login.enhance(async ({ submit }) => {
 					errorState.resetError();
 					await submit();
 					const err = login.result?.error;
-					if (err) errorState.setState(true, 'error', err.title, err.message);
+					if (err) {
+						errorState.setState(true, 'error', err.title, err.message);
+						formRef.reset();
+					}
 				})}
 			>
 				<FieldGroup>
