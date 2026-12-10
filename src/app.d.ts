@@ -1,19 +1,14 @@
-import { SupabaseClient, Session } from '@supabase/supabase-js';
-import { Database } from './DatabaseDefinitions';
-import type { Profile } from '$lib/drizzle/schema';
+import type { auth } from '$lib/auth';
+
+type AuthSession = typeof auth.$Infer.Session;
 
 declare global {
 	namespace App {
 		interface Locals {
-			supabase: SupabaseClient<Database>;
-			getSession(): Promise<Session | null>;
-			getProfile(): Promise<Profile | null>;
+			session: AuthSession['session'] | null;
+			user: AuthSession['user'] | null;
 		}
-		interface PageData {
-			session?: Session | null;
-			profile?: Profile | null;
-			supabase?: SupabaseClient<Database>;
-		}
+		// interface PageData {}
 		// interface Error {}
 		// interface Platform {}
 	}

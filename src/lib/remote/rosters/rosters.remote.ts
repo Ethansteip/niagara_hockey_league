@@ -1,3 +1,4 @@
+import { requirePermission } from '$lib/server/permissions';
 import { query, form, command } from '$app/server';
 import { db } from '$lib/drizzle';
 import {
@@ -144,6 +145,7 @@ export const getRosters = query(async (): Promise<RosterData[]> => {
 export const createRoster = form(
 	CreateRosterSchema,
 	async ({ teamId, seasonId, players }, issue) => {
+		requirePermission({ roster: ['create'] });
 		const teamIdInt = parseInt(teamId, 10);
 		const seasonIdInt = parseInt(seasonId, 10);
 		const [teamSeason] = await db
@@ -179,7 +181,7 @@ export const createRoster = form(
 			}
 		});
 
-		redirect(303, '/rosters?created=true');
+		redirect(303, '/dashboard/rosters?created=true');
 	}
 );
 
@@ -191,6 +193,7 @@ const UpdateRosterSchema = z.object({
 
 /* Update the players on a roster and their jersey numbers */
 export const updateRoster = form(UpdateRosterSchema, async ({ id, players }) => {
+	requirePermission({ roster: ['update'] });
 	if (!id) {
 		error(400, 'Roster id is required');
 	}
@@ -231,12 +234,13 @@ export const updateRoster = form(UpdateRosterSchema, async ({ id, players }) => 
 		}
 	});
 
-	redirect(303, '/rosters?updated=true');
+	redirect(303, '/dashboard/rosters?updated=true');
 });
 
 export const deleteRoster = command(
 	z.object({ rosterId: z.int().nonoptional() }),
 	async ({ rosterId }) => {
+		requirePermission({ roster: ['delete'] });
 		if (!rosterId) {
 			return error(400, 'Missing roster id on delete request');
 		}

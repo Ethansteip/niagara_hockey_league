@@ -1,3 +1,4 @@
+import { requirePermission } from '$lib/server/permissions';
 import { query, form, command } from '$app/server';
 import { db } from '$lib/drizzle';
 import { players, type Player, type NewPlayer } from '$lib/drizzle/schema';
@@ -25,6 +26,7 @@ const PlayerIdSchema = z.object({
 });
 
 export const createPlayer = form(PlayerSchema, async ({ firstName, lastName, role, active }) => {
+	requirePermission({ player: ['create'] });
 	await db.insert(players).values({
 		firstName,
 		lastName,
@@ -32,12 +34,13 @@ export const createPlayer = form(PlayerSchema, async ({ firstName, lastName, rol
 		role
 	});
 
-	return redirect(301, '/players?created=true');
+	return redirect(301, '/dashboard/players?created=true');
 });
 
 export const updatePlayer = form(
 	PlayerSchema,
 	async ({ id, firstName, lastName, active, role }) => {
+		requirePermission({ player: ['update'] });
 		if (!id) {
 			return error(400, { message: 'missing player id in update request.' });
 		}
@@ -52,7 +55,7 @@ export const updatePlayer = form(
 			})
 			.where(eq(players.id, id));
 
-		return redirect(301, '/players?updated=true');
+		return redirect(301, '/dashboard/players?updated=true');
 	}
 );
 
@@ -62,5 +65,6 @@ export const getPlayer = query(PlayerIdSchema, async ({ id }) => {
 });
 
 export const deletePlayer = command(PlayerIdSchema, async ({ id }) => {
+	requirePermission({ player: ['delete'] });
 	return await db.delete(players).where(eq(players.id, id));
 });

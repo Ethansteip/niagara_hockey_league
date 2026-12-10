@@ -1,3 +1,4 @@
+import { requirePermission } from '$lib/server/permissions';
 import { query, form, command } from '$app/server';
 import { db } from '$lib/drizzle';
 import { games, seasons, teams, teamSeasons, type Team } from '$lib/drizzle/schema';
@@ -59,6 +60,7 @@ export const getSeasons = query(async (): Promise<Season[]> => {
 export const createSeason = form(
 	SeasonCreate,
 	async ({ seasonName, startDate, endDate, isActive }) => {
+		requirePermission({ season: ['create'] });
 		if (isActive) {
 			// Disable the current active season.
 			await db.update(seasons).set({ active: false }).where(eq(seasons.active, true));
@@ -80,7 +82,7 @@ export const createSeason = form(
 			);
 		}
 
-		redirect(303, '/seasons?created=true');
+		redirect(303, '/dashboard/seasons?created=true');
 	}
 );
 
@@ -88,6 +90,7 @@ export const createSeason = form(
 export const updateSeason = form(
 	SeasonUpdate,
 	async ({ id, seasonName, startDate, endDate, isActive }) => {
+		requirePermission({ season: ['update'] });
 		if (isActive) {
 			// Disable the current active season.
 			await db.update(seasons).set({ active: false }).where(eq(seasons.active, true));
@@ -97,11 +100,12 @@ export const updateSeason = form(
 			.update(seasons)
 			.set({ name: seasonName, startDate, endDate, active: isActive, updatedAt: new Date() })
 			.where(eq(seasons.id, id));
-		redirect(303, '/seasons?updated=true');
+		redirect(303, '/dashboard/seasons?updated=true');
 	}
 );
 
 /* Delete a season */
 export const deleteSeason = command(SeasonDelete, async ({ seasonId }) => {
+	requirePermission({ season: ['delete'] });
 	await db.delete(seasons).where(eq(seasons.id, seasonId));
 });
