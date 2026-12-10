@@ -1,4 +1,4 @@
-import { form } from '$app/server';
+import { form, getRequestEvent } from '$app/server';
 import * as z from 'zod';
 import { redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
@@ -23,5 +23,8 @@ export const login = form(LoginSchema, async ({ email, password }) => {
 		return { error: { title: 'Something went wrong', message: 'Please try again.' } };
 	}
 
-	redirect(303, '/dashboard/games');
+	// Only follow relative paths, never another site
+	const redirectTo = getRequestEvent().url.searchParams.get('redirectTo');
+	const safe = redirectTo?.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : null;
+	redirect(303, safe ?? '/dashboard/games');
 });

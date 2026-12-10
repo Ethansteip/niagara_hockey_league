@@ -15,6 +15,7 @@
 		"seed:players": "bun run src/lib/drizzle/seeds/seed-players.ts",
 		"seed:rosters": "bun run src/lib/drizzle/seeds/seed-rosters.ts",
 		"seed:games": "bun run src/lib/drizzle/seeds/seed-games.ts",
+		"create-admin": "bun run src/lib/drizzle/seeds/create-admin.ts",
 		"build": "vite build",
 		"start": "node build/index.js",
 		"preview": "vite preview",

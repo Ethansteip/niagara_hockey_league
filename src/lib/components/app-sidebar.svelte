@@ -20,12 +20,11 @@
 	import ShirtSport from '@tabler/icons-svelte/icons/shirt-sport';
 	import ClipboardCheck from '@tabler/icons-svelte/icons/clipboard-check';
 
+	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
+	import { roleCan } from '$lib/permissions';
+
 	const data = {
-		user: {
-			name: 'shadcn',
-			email: 'm@example.com',
-			avatar: '/avatars/shadcn.jpg'
-		},
 		navMain: [
 			{
 				title: 'Games',
@@ -51,6 +50,11 @@
 				title: 'Seasons',
 				url: '/dashboard/seasons',
 				icon: ClipboardCheck
+			},
+			{
+				title: 'Users',
+				url: '/dashboard/users',
+				icon: Users
 			}
 		],
 		navClouds: [
@@ -138,6 +142,19 @@
 	};
 
 	let { ...restProps }: ComponentProps<typeof Sidebar.Root> = $props();
+
+	// On mobile the sidebar is an overlay sheet; close it whenever a link takes us somewhere.
+	const sidebar = Sidebar.useSidebar();
+	afterNavigate(() => {
+		if (sidebar.isMobile) sidebar.setOpenMobile(false);
+	});
+
+	const currentUser = $derived(page.data.user);
+	const navMain = $derived(
+		data.navMain.filter(
+			(item) => item.url !== '/dashboard/users' || roleCan(currentUser?.role, { user: ['list'] })
+		)
+	);
 </script>
 
 <Sidebar.Root collapsible="offcanvas" {...restProps}>
@@ -156,11 +173,15 @@
 		</Sidebar.Menu>
 	</Sidebar.Header>
 	<Sidebar.Content>
-		<NavMain items={data.navMain} />
+		<NavMain items={navMain} />
 		<NavDocuments items={data.documents} />
 		<NavSecondary items={data.navSecondary} class="mt-auto" />
 	</Sidebar.Content>
 	<Sidebar.Footer>
-		<NavUser user={data.user} />
+		{#if currentUser}
+			<NavUser
+				user={{ name: currentUser.name, email: currentUser.email, avatar: currentUser.image ?? '' }}
+			/>
+		{/if}
 	</Sidebar.Footer>
 </Sidebar.Root>

@@ -10,7 +10,25 @@
 
 	let { user }: { user: { name: string; email: string; avatar: string } } = $props();
 
+	import { authClient } from "$lib/auth-client";
+	import { goto, invalidateAll } from "$app/navigation";
+
 	const sidebar = Sidebar.useSidebar();
+
+	const initials = $derived(
+		user.name
+			.split(" ")
+			.map((part) => part[0])
+			.join("")
+			.slice(0, 2)
+			.toUpperCase()
+	);
+
+	async function logOut() {
+		await authClient.signOut();
+		await invalidateAll();
+		await goto("/sign-in");
+	}
 </script>
 
 <Sidebar.Menu>
@@ -25,7 +43,7 @@
 					>
 						<Avatar.Root class="size-8 rounded-lg grayscale">
 							<Avatar.Image src={user.avatar} alt={user.name} />
-							<Avatar.Fallback class="rounded-lg">CN</Avatar.Fallback>
+							<Avatar.Fallback class="rounded-lg">{initials}</Avatar.Fallback>
 						</Avatar.Root>
 						<div class="grid flex-1 text-start text-sm leading-tight">
 							<span class="truncate font-medium">{user.name}</span>
@@ -47,7 +65,7 @@
 					<div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
 						<Avatar.Root class="size-8 rounded-lg">
 							<Avatar.Image src={user.avatar} alt={user.name} />
-							<Avatar.Fallback class="rounded-lg">CN</Avatar.Fallback>
+							<Avatar.Fallback class="rounded-lg">{initials}</Avatar.Fallback>
 						</Avatar.Root>
 						<div class="grid flex-1 text-start text-sm leading-tight">
 							<span class="truncate font-medium">{user.name}</span>
@@ -73,7 +91,7 @@
 					</DropdownMenu.Item>
 				</DropdownMenu.Group>
 				<DropdownMenu.Separator />
-				<DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={logOut}>
 					<LogoutIcon />
 					Log out
 				</DropdownMenu.Item>

@@ -71,6 +71,27 @@
       "when": 1793457495092,
       "tag": "0009_overrated_clint_barton",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795286788228,
+      "tag": "0010_zippy_domino",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795307772093,
+      "tag": "0011_admin_plugin_user_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796865170470,
+      "tag": "0012_red_microbe",
+      "breakpoints": true
     }
   ]
 }

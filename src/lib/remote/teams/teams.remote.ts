@@ -1,3 +1,4 @@
+import { requirePermission } from '$lib/server/permissions';
 import { teams, type Team, type NewTeam, seasons, teamSeasons, games } from '$lib/drizzle/schema';
 import { query, command, form } from '$app/server';
 import { db } from '$lib/drizzle';
@@ -26,6 +27,7 @@ export const getTeams = query(async (): Promise<Team[]> => {
 
 /* Create new team */
 export const createTeam = form(TeamFields, async ({ teamName, teamCode, logoUrl }) => {
+	requirePermission({ team: ['create'] });
 	const [newTeam] = await db
 		.insert(teams)
 		.values({ name: teamName, code: teamCode, logoUrl })
@@ -45,17 +47,19 @@ export const createTeam = form(TeamFields, async ({ teamName, teamCode, logoUrl 
 				.values({ teamId: newTeam.insertId, seasonId: activeSeason.seasonId });
 		}
 
-		redirect(303, '/teams?created=true');
+		redirect(303, '/dashboard/teams?created=true');
 	}
 });
 
 /* Edit an existing team */
 export const updateTeam = form(TeamUpdate, async ({ id, teamName, teamCode, logoUrl }) => {
+	requirePermission({ team: ['update'] });
 	await db.update(teams).set({ name: teamName, code: teamCode, logoUrl }).where(eq(teams.id, id));
-	redirect(303, '/teams?updated=true');
+	redirect(303, '/dashboard/teams?updated=true');
 });
 
 /* Delete a team */
 export const deleteTeam = command(TeamDelete, async ({ teamId }) => {
+	requirePermission({ team: ['delete'] });
 	await db.delete(teams).where(eq(teams.id, teamId));
 });

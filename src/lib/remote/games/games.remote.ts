@@ -1,8 +1,10 @@
+import { requirePermission } from '$lib/server/permissions';
 import { query, form } from '$app/server';
 import { db } from '$lib/drizzle';
 import { alias } from 'drizzle-orm/pg-core';
 import {
 	games,
+	gameStatusEnum,
 	goalieGames,
 	playerStats,
 	points,
@@ -100,21 +102,37 @@ export type GameCardData = Game & {
 	awayTeam: TeamStanding | undefined;
 };
 
-/* Get all active games - sorted by season start date */
-export const getActiveSeasonGames = query(async (): Promise<GameData[]> => {
-	return await db
-		.select({
-			...getTableColumns(games),
-			homeTeam,
-			awayTeam
-		})
-		.from(games)
-		.innerJoin(seasons, eq(games.seasonId, seasons.id))
-		.innerJoin(homeTeam, eq(games.homeTeamId, homeTeam.id))
-		.innerJoin(awayTeam, eq(games.awayTeamId, awayTeam.id))
-		.where(eq(seasons.active, true))
-		.orderBy(games.startDate);
-});
+const GAME_STATUSES = gameStatusEnum.enumValues;
+
+/*
+ * Games for the dashboard table, filtered by season and status.
+ * Omit seasonId to use the active season; pass status 'all' to skip the status filter.
+ */
+export const getGames = query(
+	z.object({
+		seasonId: z.int().positive().optional(),
+		status: z.enum([...GAME_STATUSES, 'all']).default('all')
+	}),
+	async ({ seasonId, status }): Promise<GameData[]> => {
+		return await db
+			.select({
+				...getTableColumns(games),
+				homeTeam,
+				awayTeam
+			})
+			.from(games)
+			.innerJoin(seasons, eq(games.seasonId, seasons.id))
+			.innerJoin(homeTeam, eq(games.homeTeamId, homeTeam.id))
+			.innerJoin(awayTeam, eq(games.awayTeamId, awayTeam.id))
+			.where(
+				and(
+					seasonId ? eq(games.seasonId, seasonId) : eq(seasons.active, true),
+					status === 'all' ? undefined : eq(games.status, status)
+				)
+			)
+			.orderBy(games.startDate);
+	}
+);
 
 /* Get game card data */
 export const getGameCardData = query(
@@ -213,6 +231,7 @@ export const createGame = form(
 		decidedIn,
 		notes
 	}) => {
+		requirePermission({ game: ['create'] });
 		const seasonIdInt = parseInt(seasonId, 10);
 		const homeTeamIdInt = parseInt(homeTeamId, 10);
 		const awayTeamIdInt = parseInt(awayTeamId, 10);
@@ -248,7 +267,7 @@ export const createGame = form(
 			notes
 		});
 
-		redirect(303, '/games?created=true');
+		redirect(303, '/dashboard/games?created=true');
 	}
 );
 
@@ -272,6 +291,7 @@ export const updateGame = form(
 		homeGoalieId,
 		awayGoalieId
 	}) => {
+		requirePermission({ game: ['update'] });
 		if (!id) {
 			error(400, 'Game id is required');
 		}
@@ -441,7 +461,7 @@ export const updateGame = form(
 			}
 		});
 
-		redirect(303, '/games?updated=true');
+		redirect(303, '/dashboard/games?updated=true');
 	}
 );
 
